@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="bm">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Borang Penilaian Pencapaian Output - MySTEP Perbadanan Labuan</title>
+  <!-- External stylesheet: all visual styling, layout and print rules live here. -->
+  <link rel="stylesheet" href="style.css">
+  <!-- html2pdf.js: enables one-click client-side PDF export of the A4 sheet. -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+  <!-- ====================================================================
+       MAIN APP LAYOUT
+       A horizontal split: fixed-width left control panel + right A4 preview.
+       ==================================================================== -->
+  <div class="app">
+
+    <!-- ==================================================================
+         LEFT CONTROL PANEL (hidden when printing via .no-print)
+         All data-entry controls live here. Nothing in this panel is printed.
+         ================================================================== -->
+    <aside class="panel no-print">
+      <div class="panel-inner">
+
+        <!-- Language toggle bar: switches the entire UI between BM and EN. -->
+        <div class="panel-section">
+          <div class="section-title" data-i18n="langSection">BAHASA</div>
+          <div class="lang-toggle">
+            <button type="button" id="langBM" class="lang-btn">Bahasa Melayu</button>
+            <button type="button" id="langEN" class="lang-btn">English</button>
+          </div>
+        </div>
+
+        <!-- Month & Year selectors: drive the document subtitle (BULAN/MONTH). -->
+        <div class="panel-section">
+          <div class="section-title" data-i18n="monthYearSection">BULAN &amp; TAHUN</div>
+          <div class="field-row">
+            <div class="field">
+              <label data-i18n="lblMonth">Bulan</label>
+              <select id="monthSelect"></select>
+            </div>
+            <div class="field">
+              <label data-i18n="lblYear">Tahun</label>
+              <input type="number" id="yearInput" value="2026" min="2000" max="2100" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Personnel info form: feeds the top details block on the document. -->
+        <div class="panel-section">
+          <div class="section-title" data-i18n="personnelSection">MAKLUMAT PEGAWAI</div>
+          <!-- NAMA / NAME -->
+          <div class="field">
+            <label data-i18n="fName">NAMA</label>
+            <input type="text" id="pName" />
+          </div>
+          <!-- NO. K/P / NRIC NO. -->
+          <div class="field">
+            <label data-i18n="fNric">NO. K/P</label>
+            <input type="text" id="pNric" />
+          </div>
+          <!-- JABATAN / DEPARTMENT -->
+          <div class="field">
+            <label data-i18n="fDept">JABATAN</label>
+            <input type="text" id="pDept" />
+          </div>
+          <!-- GELARAN TUGAS / JOB TITLE (locked to PERSONAL MYSTEP) -->
+          <div class="field">
+            <label data-i18n="fJobTitle">GELARAN TUGAS</label>
+            <input type="text" id="pJobTitle" value="PERSONAL MYSTEP" readonly />
+          </div>
+          <!-- TEMPOH KONTRAK / CONTRACT PERIOD -->
+          <div class="field">
+            <label data-i18n="fContract">TEMPOH KONTRAK</label>
+            <input type="text" id="pContract" />
+          </div>
+          <!-- UPAH BULANAN / MONTHLY WAGE (RM) -->
+          <div class="field">
+            <label data-i18n="fWage">UPAH BULANAN (RM)</label>
+            <input type="number" id="pWage" min="0" step="0.01" placeholder="0.00" />
+          </div>
+        </div>
+
+        <!-- Dynamic task rows: rendered by app.js (renderFormTasks). -->
+        <div class="panel-section">
+          <div class="section-title" data-i18n="tasksSection">TUGASAN</div>
+          <div id="formTasks"></div>
+          <!-- Add another task row -->
+          <button type="button" id="addTaskBtn" class="btn-add" data-i18n="btnAddTask">Tambah Tugas</button>
+        </div>
+
+        <!-- PENCAPAIAN / ACHIEVEMENT textarea (merged cell on the document). -->
+        <div class="panel-section">
+          <div class="section-title" data-i18n="achievementSection">PENCAPAIAN</div>
+          <textarea id="achievementInput" rows="3"></textarea>
+        </div>
+
+        <!-- Wage inputs: start/end dates auto-calculate active days; total days
+             defaults to 30. Drives the UPAH formula block on the document. -->
+        <div class="panel-section">
+          <div class="section-title" data-i18n="wageSection">UPAH</div>
+          <div class="field">
+            <label data-i18n="lblStartDate">Tarikh Mula</label>
+            <input type="date" id="startDate" />
+          </div>
+          <div class="field">
+            <label data-i18n="lblEndDate">Tarikh Tamat</label>
+            <input type="date" id="endDate" />
+          </div>
+          <div class="field">
+            <label data-i18n="lblTotalDays">Jumlah Hari Dalam Bulan</label>
+            <input type="number" id="totalDays" min="1" value="30" />
+          </div>
+        </div>
+
+        <!-- Prepared-by block: fills the left signature column on the document. -->
+        <div class="panel-section">
+          <div class="section-title" data-i18n="preparedSection">DISEDIAKAN OLEH</div>
+          <!-- Disediakan oleh / Prepared by -->
+          <div class="field">
+            <label data-i18n="fPrepBy">Disediakan oleh</label>
+            <input type="text" id="prepBy" />
+          </div>
+          <!-- Jawatan / Position -->
+          <div class="field">
+            <label data-i18n="fPosition">Jawatan</label>
+            <input type="text" id="prepPosition" />
+          </div>
+          <!-- No. Tel. Bimbit / Mobile No. -->
+          <div class="field">
+            <label data-i18n="fMobile">No. Tel. Bimbit</label>
+            <input type="text" id="prepMobile" />
+          </div>
+          <!-- Tarikh / Date (date picker, formatted as dd/mm/yyyy on the sheet) -->
+          <div class="field">
+            <label data-i18n="fDate">Tarikh</label>
+            <input type="date" id="prepDate" />
+          </div>
+        </div>
+
+        <!-- Action buttons: PDF export, save, and reset. -->
+        <div class="panel-section">
+          <!-- One-click PDF export of the printable A4 sheet (hidden on print). -->
+          <button type="button" id="btn-download-pdf" class="btn-pdf" data-i18n="btnDownloadPdf">Muat Turun PDF</button>
+          <!-- Save action: POSTs the full report to /api/reports. -->
+          <button type="button" id="saveBtn" class="btn-save" data-i18n="btnSave">SIMPAN</button>
+          <!-- Reset action: clears all form fields after a confirmation dialog. -->
+          <button type="button" id="btn-reset-form" class="btn-reset" data-i18n="btnReset">Set Semula</button>
+          <div id="saveStatus" class="save-status"></div>
+        </div>
+
+      </div>
+    </aside>
+
+    <!-- ==================================================================
+         RIGHT A4 DOCUMENT PREVIEW
+         The printable official Perbadanan Labuan form. Its entire contents
+         are generated by app.js (renderDocument) into #sheet.
+         ================================================================== -->
+    <main class="doc-area">
+      <div class="a4-sheet" id="sheet"></div>
+    </main>
+
+  </div>
+
+  <!-- External application logic: state, rendering, calculations, save/print. -->
+  <script src="app.js"></script>
+</body>
+</html>

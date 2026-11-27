@@ -1,0 +1,80 @@
+[
+  {
+    "id": 1794788914301,
+    "month": 10,
+    "year": 2026,
+    "name": "Ahmad Bin Abu",
+    "nric": "123",
+    "dept": "ICT",
+    "jobTitle": "PERSONAL MYSTEP",
+    "contract": "6 bulan",
+    "wage": 1000,
+    "tasks": [
+      {
+        "task": "lap tingkap",
+        "target": "1 jam"
+      },
+      {
+        "task": "cuci baju",
+        "target": "1 jam"
+      },
+      {
+        "task": "basuh kasut",
+        "target": "1 jam"
+      }
+    ],
+    "achievement": "100% telah dilaksanakan",
+    "startDate": "2026-11-16",
+    "endDate": "2026-12-16",
+    "activeDays": 30,
+    "totalDays": 30,
+    "finalPay": 1000,
+    "prepBy": "Ahmad Bin Abu",
+    "prepPosition": "Clerk",
+    "prepMobile": "12345",
+    "prepDate": "16/11/2026",
+    "language": "bm",
+    "createdAt": "2026-11-16T00:28:34.301Z"
+  },
+  {
+    "id": 1794791303515,
+    "month": 10,
+    "year": 2026,
+    "name": "ALI",
+    "nric": "123",
+    "dept": "ICT",
+    "jobTitle": "PERSONAL MYSTEP",
+    "contract": "6 BULAN",
+    "wage": 1500,
+    "tasks": [
+      {
+        "task": "-MANDI\n-MAKAN\n-MINUM",
+        "target": "3 JAM"
+      },
+      {
+        "task": "-TIDUR\n-BASUH BAJU",
+        "target": "2 JAM"
+      },
+      {
+        "task": "-LAP TINGKAP\n-MENYAPU\n-BASUH JAMBAN",
+        "target": "3 JAM"
+      },
+      {
+        "task": "-SHOPPING\n-MASAK\n-BASUH KASUT\n-CUCI KERETA",
+        "target": "4 JAM"
+      }
+    ],
+    "achievement": "100% TELAH DILAKSANAKAN",
+    "startDate": "2026-11-16",
+    "endDate": "2026-12-16",
+    "activeDays": 31,
+    "totalDays": 30,
+    "finalPay": 1550,
+    "prepBy": "ALI",
+    "prepPosition": "SURI RUMAH",
+    "prepMobile": "123",
+    "prepDate": "2026-11-19",
+    "language": "bm",
+    "createdAt": "2026-11-16T01:08:23.515Z"
+  }
+]
