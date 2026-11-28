@@ -8,7 +8,7 @@ const PORT = 3000;
 const DB_FILE = path.join(__dirname, 'reports.json');
 
 app.use(bodyParser.json());
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(path.join(__dirname, 'docs')));
 
 function readReports() {
   if (!fs.existsSync(DB_FILE)) {

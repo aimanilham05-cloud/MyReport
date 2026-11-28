@@ -6,7 +6,7 @@
      - Render the live A4 document preview from the current state.
      - Manage dynamic task rows, date-range day calculation, and the wage formula.
      - Switch language instantly without losing user input.
-     - Save the completed report to the backend (/api/reports).
+     - Save the completed report to browser localStorage.
    ========================================================================== */
 
 /* ==========================================================================
@@ -28,6 +28,8 @@ const I18N = {
         btnDownloadPdfLoading: 'Menjana PDF...',
         btnReset: 'Set Semula',
         btnResetConfirm: 'Adakah anda pasti mahu mengosongkan semua maklumat borang ini?',
+        historySection: 'LAPORAN DISIMPAN',
+        btnRefreshHistory: 'Muat Semula',
         lblMonth: 'Bulan',
         lblYear: 'Tahun',
         fName: 'NAMA',
@@ -81,6 +83,8 @@ const I18N = {
         btnDownloadPdfLoading: 'Generating PDF...',
         btnReset: 'Reset Form',
         btnResetConfirm: 'Are you sure you want to clear all form fields?',
+        historySection: 'SAVED REPORTS',
+        btnRefreshHistory: 'Refresh',
         lblMonth: 'Month',
         lblYear: 'Year',
         fName: 'NAME',
@@ -144,6 +148,58 @@ const state = {
 
 /* Shortcut: read a translated string for the active language. */
 function t(key) { return I18N[state.lang][key]; }
+
+/* Browser localStorage key used to persist reports (no backend needed). */
+const STORAGE_KEY = 'mystep_labuan_reports';
+
+/* Load saved reports from localStorage (returns [] if none). */
+function loadHistoryFromStorage() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch (err) {
+    console.error('Failed to read localStorage:', err);
+    return [];
+  }
+}
+
+/* Save the reports array to localStorage. */
+function saveHistoryToStorage(reports) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(reports));
+  } catch (err) {
+    console.error('Failed to write to localStorage:', err);
+  }
+}
+
+/* Render the saved reports list into the history log panel. */
+function renderHistory(reports) {
+  const log = document.getElementById('historyLog');
+  if (!reports || reports.length === 0) {
+    log.innerHTML = '<div class="text-center text-gray-400 text-sm py-8">No saved reports yet.</div>';
+    return;
+  }
+  const sorted = [...reports].sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+  log.innerHTML = sorted.map(r => `
+    <div class="border border-gray-200 rounded-lg p-4 bg-white hover:shadow-md transition">
+      <div class="flex justify-between items-start mb-2">
+        <div>
+          <div class="font-semibold text-gray-900 text-sm">${esc(r.name || r.workerName || '-')}</div>
+          <div class="text-xs text-gray-500">${esc(r.jobTitle || '')}</div>
+          ${r.reportId ? `<div class="text-xs font-mono text-gray-400 mt-1">${esc(r.reportId)}</div>` : ''}
+        </div>
+        <div class="text-right">
+          <div class="text-xs font-mono text-gray-400">#${r.id}</div>
+          <div class="text-xs text-gray-400">${new Date(r.createdAt).toLocaleDateString()}</div>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2 text-xs mb-2">
+        <div class="bg-gray-50 rounded p-2"><span class="font-bold text-gray-600">Hours:</span> ${r.hoursWorked}</div>
+        <div class="bg-gray-50 rounded p-2"><span class="font-bold text-gray-600">Wage:</span> RM ${fmtMoney(r.wage)}</div>
+      </div>
+    </div>
+  `).join('');
+}
 
 /* ==========================================================================
    HELPER UTILITIES
@@ -467,7 +523,8 @@ function setLang(lang) {
 
 /* ==========================================================================
    SAVE HANDLER
-   Serializes the full report state to JSON and POSTs it to /api/reports.
+   Serializes the full report state to JSON and saves it to browser
+   localStorage (key: mystep_labuan_reports). Works without a backend.
    Shows a localized success/error message in the status line.
    ========================================================================== */
 document.getElementById('saveBtn').addEventListener('click', async () => {
@@ -498,16 +555,16 @@ document.getElementById('saveBtn').addEventListener('click', async () => {
         prepPosition: state.prepPosition,
         prepMobile: state.prepMobile,
         prepDate: state.prepDate,
-        language: state.lang
+        language: state.lang,
+        createdAt: new Date().toISOString(),
+        id: Date.now()
       };
 
       try {
-        const res = await fetch('/api/reports', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        if (!res.ok) throw new Error('save failed');
+        const reports = loadHistoryFromStorage();
+        reports.push(payload);
+        saveHistoryToStorage(reports);
+        renderHistory(reports);
         status.textContent = T.saveOk;
         status.style.color = '#16a34a';
       } catch (err) {
@@ -629,12 +686,19 @@ async function downloadReportPDF() {
 /* Wire the PDF button to its handler. */
 document.getElementById('btn-download-pdf').addEventListener('click', downloadReportPDF);
 
+/* Wire the Refresh History button to reload reports from localStorage. */
+document.getElementById('refreshHistory').addEventListener('click', () => {
+  renderHistory(loadHistoryFromStorage());
+});
+
 /* ==========================================================================
    INITIALIZATION
    Populate the month dropdown, build the first task row, apply translations,
-   and render the initial document preview.
+   render the initial document preview, and load saved reports from
+   localStorage.
    ========================================================================== */
 buildMonthSelect();
     renderFormTasks();
     applyTranslations();
     renderDocument();
+    renderHistory(loadHistoryFromStorage());

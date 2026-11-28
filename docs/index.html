@@ -143,11 +143,22 @@
         <div class="panel-section">
           <!-- One-click PDF export of the printable A4 sheet (hidden on print). -->
           <button type="button" id="btn-download-pdf" class="btn-pdf" data-i18n="btnDownloadPdf">Muat Turun PDF</button>
-          <!-- Save action: POSTs the full report to /api/reports. -->
+          <!-- Save action: stores the full report to localStorage. -->
           <button type="button" id="saveBtn" class="btn-save" data-i18n="btnSave">SIMPAN</button>
           <!-- Reset action: clears all form fields after a confirmation dialog. -->
           <button type="button" id="btn-reset-form" class="btn-reset" data-i18n="btnReset">Set Semula</button>
           <div id="saveStatus" class="save-status"></div>
+        </div>
+
+        <!-- Saved Reports history: loaded from browser localStorage. -->
+        <div class="panel-section">
+          <div class="section-title" data-i18n="historySection">LAPORAN DISIMPAN</div>
+          <div class="field">
+            <button type="button" id="refreshHistory" class="btn-add" data-i18n="btnRefreshHistory">Muat Semula</button>
+          </div>
+          <div id="historyLog" class="max-h-96 overflow-y-auto space-y-3 pr-2">
+            <div class="text-center text-gray-400 text-sm py-8">No saved reports yet.</div>
+          </div>
         </div>
 
       </div>
