@@ -453,3 +453,10 @@ textarea.task-input, textarea.target-input, #achievementInput { resize: vertical
 
 /* ---------- Zoom ---------- */
 .zoom-wrap { transform-origin: top center; transition: transform .15s ease; }
+
+/* ---------- Click-blocking fixes ---------- */
+.panel { position: relative; z-index: 20; pointer-events: auto; }
+.panel-inner { position: relative; z-index: 20; pointer-events: auto; }
+.doc-area { position: relative; z-index: 1; overflow: auto; }
+.zoom-wrap { position: relative; transform-origin: top center; }
+.a4-sheet { transform-origin: top center; }

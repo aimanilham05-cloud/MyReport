@@ -1,3 +1,4 @@
+document.addEventListener('DOMContentLoaded', function() {
 /* ==========================================================================
    MySTEP Perbadanan Labuan - Application logic (enhanced)
    ========================================================================== */
@@ -276,3 +277,4 @@ function renderHistory(reports){ const log=document.getElementById('historyLog')
 buildMonthSelect(); renderFormTasks(); applyTranslations(); renderDocument(); renderHistory(loadHistoryFromStorage()); buildDraftSelect(); applyZoom();
 EOF
 echo done
+});
