@@ -431,4 +431,25 @@ tr, .signatures { break-inside: avoid; page-break-inside: avoid; }
   }
   /* Keep underline borders crisp black. */
   .sig-val, .p-val { border-color: #000 !important; }
-}
+}/* ---------- View toolbar ---------- */
+.view-toolbar { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px; }
+.view-btn { padding:6px 8px; font-size:12px; border:1px solid #cbd5e1; background:#fff; border-radius:4px; cursor:pointer; }
+.view-btn.active { background:#2563eb; color:#fff; border-color:#2563eb; }
+.zoom-toolbar { display:flex; align-items:center; gap:6px; }
+.zoom-btn { width:32px; height:28px; border:1px solid #cbd5e1; background:#fff; border-radius:4px; cursor:pointer; }
+.zoom-label { font-size:12px; min-width:48px; text-align:center; }
+
+/* ---------- Textarea resize ---------- */
+textarea.task-input, textarea.target-input, #achievementInput { resize: vertical; min-height: 85px; }
+
+/* ---------- Signature ---------- */
+#sigCanvas { cursor: crosshair; }
+
+/* ---------- View modes ---------- */
+.app.view-form .doc-area { display:none; }
+.app.view-preview .panel { display:none; }
+.app.view-preview .doc-area { flex:1; justify-content:center; }
+.app.view-preview .a4-sheet { margin:0 auto; }
+
+/* ---------- Zoom ---------- */
+.zoom-wrap { transform-origin: top center; transition: transform .15s ease; }

@@ -4,26 +4,31 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Borang Penilaian Pencapaian Output - MySTEP Perbadanan Labuan</title>
-  <!-- External stylesheet: all visual styling, layout and print rules live here. -->
   <link rel="stylesheet" href="style.css">
-  <!-- html2pdf.js: enables one-click client-side PDF export of the A4 sheet. -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 </head>
 <body>
-  <!-- ====================================================================
-       MAIN APP LAYOUT
-       A horizontal split: fixed-width left control panel + right A4 preview.
-       ==================================================================== -->
-  <div class="app">
+  <div class="app" id="app">
 
-    <!-- ==================================================================
-         LEFT CONTROL PANEL (hidden when printing via .no-print)
-         All data-entry controls live here. Nothing in this panel is printed.
-         ================================================================== -->
-    <aside class="panel no-print">
+    <aside class="panel no-print" id="panel">
       <div class="panel-inner">
 
-        <!-- Language toggle bar: switches the entire UI between BM and EN. -->
+        <!-- View mode toolbar -->
+        <div class="panel-section">
+          <div class="section-title" data-i18n="viewSection">PAPARAN</div>
+          <div class="view-toolbar">
+            <button type="button" id="viewSplit" class="view-btn active" data-i18n="viewSplit">Pisah Skrin</button>
+            <button type="button" id="viewForm" class="view-btn" data-i18n="viewForm">Fokus Borang</button>
+            <button type="button" id="viewPreview" class="view-btn" data-i18n="viewPreview">Pratonton Penuh</button>
+          </div>
+          <div class="zoom-toolbar">
+            <button type="button" id="zoomOut" class="zoom-btn">-</button>
+            <span id="zoomLabel" class="zoom-label">100%</span>
+            <button type="button" id="zoomIn" class="zoom-btn">+</button>
+          </div>
+        </div>
+
+        <!-- Language toggle -->
         <div class="panel-section">
           <div class="section-title" data-i18n="langSection">BAHASA</div>
           <div class="lang-toggle">
@@ -32,7 +37,26 @@
           </div>
         </div>
 
-        <!-- Month & Year selectors: drive the document subtitle (BULAN/MONTH). -->
+        <!-- Profile & Monthly Drafts -->
+        <div class="panel-section">
+          <div class="section-title" data-i18n="profileSection">PROFIL & DRAF BULANAN</div>
+          <div class="draft-row">
+            <button type="button" id="saveProfileBtn" class="btn-add" data-i18n="btnSaveProfile">Simpan Profil</button>
+          </div>
+          <div class="draft-row">
+            <select id="draftSelect"></select>
+            <button type="button" id="saveDraftBtn" class="btn-add" data-i18n="btnSaveDraft">Simpan Draf</button>
+            <button type="button" id="loadDraftBtn" class="btn-add" data-i18n="btnLoadDraft">Muatkan</button>
+            <button type="button" id="deleteDraftBtn" class="btn-add" data-i18n="btnDeleteDraft">Padam</button>
+          </div>
+          <div class="draft-row">
+            <button type="button" id="exportJsonBtn" class="btn-add" data-i18n="btnExportJson">Eksport (.json)</button>
+            <button type="button" id="importJsonBtn" class="btn-add" data-i18n="btnImportJson">Import (.json)</button>
+            <input type="file" id="importJsonFile" accept="application/json" hidden />
+          </div>
+        </div>
+
+        <!-- Month & Year -->
         <div class="panel-section">
           <div class="section-title" data-i18n="monthYearSection">BULAN &amp; TAHUN</div>
           <div class="field-row">
@@ -47,115 +71,67 @@
           </div>
         </div>
 
-        <!-- Personnel info form: feeds the top details block on the document. -->
+        <!-- Personnel -->
         <div class="panel-section">
           <div class="section-title" data-i18n="personnelSection">MAKLUMAT PEGAWAI</div>
-          <!-- NAMA / NAME -->
-          <div class="field">
-            <label data-i18n="fName">NAMA</label>
-            <input type="text" id="pName" />
-          </div>
-          <!-- NO. K/P / NRIC NO. -->
-          <div class="field">
-            <label data-i18n="fNric">NO. K/P</label>
-            <input type="text" id="pNric" />
-          </div>
-          <!-- JABATAN / DEPARTMENT -->
-          <div class="field">
-            <label data-i18n="fDept">JABATAN</label>
-            <input type="text" id="pDept" />
-          </div>
-          <!-- GELARAN TUGAS / JOB TITLE (locked to PERSONAL MYSTEP) -->
-          <div class="field">
-            <label data-i18n="fJobTitle">GELARAN TUGAS</label>
-            <input type="text" id="pJobTitle" value="PERSONAL MYSTEP" readonly />
-          </div>
-          <!-- TEMPOH KONTRAK / CONTRACT PERIOD -->
-          <div class="field">
-            <label data-i18n="fContract">TEMPOH KONTRAK</label>
-            <input type="text" id="pContract" />
-          </div>
-          <!-- UPAH BULANAN / MONTHLY WAGE (RM) -->
-          <div class="field">
-            <label data-i18n="fWage">UPAH BULANAN (RM)</label>
-            <input type="number" id="pWage" min="0" step="0.01" placeholder="0.00" />
-          </div>
+          <div class="field"><label data-i18n="fName">NAMA</label><input type="text" id="pName" /></div>
+          <div class="field"><label data-i18n="fNric">NO. K/P</label><input type="text" id="pNric" /></div>
+          <div class="field"><label data-i18n="fDept">JABATAN</label><input type="text" id="pDept" /></div>
+          <div class="field"><label data-i18n="fJobTitle">GELARAN TUGAS</label><input type="text" id="pJobTitle" value="PERSONAL MYSTEP" readonly /></div>
+          <div class="field"><label data-i18n="fContract">TEMPOH KONTRAK</label><input type="text" id="pContract" /></div>
+          <div class="field"><label data-i18n="fWage">UPAH BULANAN (RM)</label><input type="number" id="pWage" min="0" step="0.01" placeholder="0.00" /></div>
         </div>
 
-        <!-- Dynamic task rows: rendered by app.js (renderFormTasks). -->
+        <!-- Tasks -->
         <div class="panel-section">
           <div class="section-title" data-i18n="tasksSection">TUGASAN</div>
           <div id="formTasks"></div>
-          <!-- Add another task row -->
           <button type="button" id="addTaskBtn" class="btn-add" data-i18n="btnAddTask">Tambah Tugas</button>
         </div>
 
-        <!-- PENCAPAIAN / ACHIEVEMENT textarea (merged cell on the document). -->
+        <!-- Achievement -->
         <div class="panel-section">
           <div class="section-title" data-i18n="achievementSection">PENCAPAIAN</div>
           <textarea id="achievementInput" rows="3"></textarea>
         </div>
 
-        <!-- Wage inputs: start/end dates auto-calculate active days; total days
-             defaults to 30. Drives the UPAH formula block on the document. -->
+        <!-- Wage -->
         <div class="panel-section">
           <div class="section-title" data-i18n="wageSection">UPAH</div>
-          <div class="field">
-            <label data-i18n="lblStartDate">Tarikh Mula</label>
-            <input type="date" id="startDate" />
-          </div>
-          <div class="field">
-            <label data-i18n="lblEndDate">Tarikh Tamat</label>
-            <input type="date" id="endDate" />
-          </div>
-          <div class="field">
-            <label data-i18n="lblTotalDays">Jumlah Hari Dalam Bulan</label>
-            <input type="number" id="totalDays" min="1" value="30" />
-          </div>
+          <div class="field"><label data-i18n="lblStartDate">Tarikh Mula</label><input type="date" id="startDate" /></div>
+          <div class="field"><label data-i18n="lblEndDate">Tarikh Tamat</label><input type="date" id="endDate" /></div>
+          <div class="field"><label data-i18n="lblTotalDays">Jumlah Hari Dalam Bulan</label><input type="number" id="totalDays" min="1" value="30" /></div>
         </div>
 
-        <!-- Prepared-by block: fills the left signature column on the document. -->
+        <!-- Prepared by -->
         <div class="panel-section">
           <div class="section-title" data-i18n="preparedSection">DISEDIAKAN OLEH</div>
-          <!-- Disediakan oleh / Prepared by -->
+          <div class="field"><label data-i18n="fPrepBy">Disediakan oleh</label><input type="text" id="prepBy" /></div>
+          <div class="field"><label data-i18n="fPosition">Jawatan</label><input type="text" id="prepPosition" /></div>
+          <div class="field"><label data-i18n="fMobile">No. Tel. Bimbit</label><input type="text" id="prepMobile" /></div>
+          <div class="field"><label data-i18n="fDate">Tarikh</label><input type="date" id="prepDate" /></div>
           <div class="field">
-            <label data-i18n="fPrepBy">Disediakan oleh</label>
-            <input type="text" id="prepBy" />
+            <label><input type="checkbox" id="useSig" /> <span data-i18n="useSig">Guna Tandatangan Digital</span></label>
           </div>
-          <!-- Jawatan / Position -->
-          <div class="field">
-            <label data-i18n="fPosition">Jawatan</label>
-            <input type="text" id="prepPosition" />
-          </div>
-          <!-- No. Tel. Bimbit / Mobile No. -->
-          <div class="field">
-            <label data-i18n="fMobile">No. Tel. Bimbit</label>
-            <input type="text" id="prepMobile" />
-          </div>
-          <!-- Tarikh / Date (date picker, formatted as dd/mm/yyyy on the sheet) -->
-          <div class="field">
-            <label data-i18n="fDate">Tarikh</label>
-            <input type="date" id="prepDate" />
+          <div id="sigPadWrap" style="display:none;">
+            <canvas id="sigCanvas" width="300" height="100" style="border:1px solid #cbd5e1;background:#fff;touch-action:none;"></canvas>
+            <button type="button" id="clearSigBtn" class="btn-add" data-i18n="clearSig">Padam Tandatangan</button>
+            <img id="sigImg" alt="" style="display:none;" />
           </div>
         </div>
 
-        <!-- Action buttons: PDF export, save, and reset. -->
+        <!-- Actions -->
         <div class="panel-section">
-          <!-- One-click PDF export of the printable A4 sheet (hidden on print). -->
           <button type="button" id="btn-download-pdf" class="btn-pdf" data-i18n="btnDownloadPdf">Muat Turun PDF</button>
-          <!-- Save action: stores the full report to localStorage. -->
           <button type="button" id="saveBtn" class="btn-save" data-i18n="btnSave">SIMPAN</button>
-          <!-- Reset action: clears all form fields after a confirmation dialog. -->
           <button type="button" id="btn-reset-form" class="btn-reset" data-i18n="btnReset">Set Semula</button>
           <div id="saveStatus" class="save-status"></div>
         </div>
 
-        <!-- Saved Reports history: loaded from browser localStorage. -->
+        <!-- History -->
         <div class="panel-section">
           <div class="section-title" data-i18n="historySection">LAPORAN DISIMPAN</div>
-          <div class="field">
-            <button type="button" id="refreshHistory" class="btn-add" data-i18n="btnRefreshHistory">Muat Semula</button>
-          </div>
+          <div class="field"><button type="button" id="refreshHistory" class="btn-add" data-i18n="btnRefreshHistory">Muat Semula</button></div>
           <div id="historyLog" class="max-h-96 overflow-y-auto space-y-3 pr-2">
             <div class="text-center text-gray-400 text-sm py-8">No saved reports yet.</div>
           </div>
@@ -164,18 +140,13 @@
       </div>
     </aside>
 
-    <!-- ==================================================================
-         RIGHT A4 DOCUMENT PREVIEW
-         The printable official Perbadanan Labuan form. Its entire contents
-         are generated by app.js (renderDocument) into #sheet.
-         ================================================================== -->
-    <main class="doc-area">
-      <div class="a4-sheet" id="sheet"></div>
+    <main class="doc-area" id="docArea">
+      <div class="zoom-wrap" id="zoomWrap">
+        <div class="a4-sheet" id="sheet"></div>
+      </div>
     </main>
 
   </div>
-
-  <!-- External application logic: state, rendering, calculations, save/print. -->
   <script src="app.js"></script>
 </body>
 </html>
